@@ -13,6 +13,7 @@ import {
 import { tiptapToPlainText } from "@/lib/tiptap-render";
 import { pluralizeBusiness, spURL } from "@/lib/utils";
 import { ProductVariantsSection } from "@/components/public/ProductVariantsSection";
+import { previewBusiness } from "@/lib/preview/new-markets";
 
 export const revalidate = 60;
 
@@ -75,7 +76,7 @@ export default async function ProductPage({
 }) {
   const { slug, productSlug } = await params;
 
-  const business = await db.query.businessTypes.findFirst({
+  const live = await db.query.businessTypes.findFirst({
     where: eq(businessTypes.slug, slug),
     with: {
       businessProducts: {
@@ -99,6 +100,8 @@ export default async function ProductPage({
       },
     },
   });
+  // Preview deployments only: pages that are not live yet.
+  const business = live ?? (await previewBusiness(slug));
   if (!business) notFound();
 
   const productEntry = business.businessProducts.find(

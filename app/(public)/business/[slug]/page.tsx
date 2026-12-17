@@ -13,6 +13,7 @@ import { ProductCard } from "@/components/public/ProductCard";
 import { BusinessSections } from "@/components/public/BusinessSections";
 import { tiptapToPlainText } from "@/lib/tiptap-render";
 import { pluralizeBusiness, spURL } from "@/lib/utils";
+import { previewBusiness } from "@/lib/preview/new-markets";
 
 export const revalidate = 60;
 
@@ -32,9 +33,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const b = await db.query.businessTypes.findFirst({
-    where: eq(businessTypes.slug, slug),
-  });
+  const b =
+    (await db.query.businessTypes.findFirst({
+      where: eq(businessTypes.slug, slug),
+    })) ?? (await previewBusiness(slug));
   if (!b) return {};
   return {
     title: `Equipment for ${pluralizeBusiness(b.name)}`,
@@ -49,7 +51,7 @@ export default async function BusinessPage({
 }) {
   const { slug } = await params;
 
-  const business = await db.query.businessTypes.findFirst({
+  const live = await db.query.businessTypes.findFirst({
     where: eq(businessTypes.slug, slug),
     with: {
       heroImage: true,
@@ -74,6 +76,8 @@ export default async function BusinessPage({
     },
   });
 
+  // Preview deployments only: pages that are not live yet.
+  const business = live ?? (await previewBusiness(slug));
   if (!business) notFound();
 
   const description = tiptapToPlainText(business.description);

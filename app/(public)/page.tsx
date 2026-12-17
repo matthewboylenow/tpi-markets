@@ -13,6 +13,7 @@ import { TrustStrip } from "@/components/public/TrustStrip";
 import { RichText } from "@/components/public/RichText";
 import { spURL } from "@/lib/utils";
 import { notFound } from "next/navigation";
+import { previewBusinessCards } from "@/lib/preview/new-markets";
 
 export const revalidate = 60;
 
@@ -41,6 +42,12 @@ export default async function HomePage() {
   if (!settings) notFound();
 
   const countMap = new Map(counts.map((c) => [c.businessTypeId, Number(c.count)]));
+
+  // Preview deployments only: cards for pages that are not live yet.
+  for (const card of await previewBusinessCards(businesses.map((b) => b.slug))) {
+    businesses.push(card.business);
+    countMap.set(card.business.id, card.productCount);
+  }
 
   return (
     <>
