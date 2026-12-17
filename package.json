@@ -17,7 +17,8 @@
     "ice-cream-shops": "tsx scripts/ice-cream-shops.ts",
     "flavor-burst-page": "tsx scripts/flavor-burst-page.ts",
     "restaurants-page": "tsx scripts/restaurants-page.ts",
-    "soft-serve-tiles": "tsx scripts/soft-serve-tiles.ts"
+    "soft-serve-tiles": "tsx scripts/soft-serve-tiles.ts",
+    "froyo-smash-hot-chicken": "tsx scripts/froyo-smash-hot-chicken.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",
