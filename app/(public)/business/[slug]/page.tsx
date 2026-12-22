@@ -101,11 +101,11 @@ export default async function BusinessPage({
             <img
               src={business.heroImage.url}
               alt=""
-              className="w-full h-full object-cover opacity-40"
+              className="w-full h-full object-cover opacity-80"
             />
           )}
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-tpi-ink/85 via-tpi-ink/50 to-tpi-ink/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-tpi-ink/75 via-tpi-ink/30 to-transparent" />
         <div className="relative max-w-7xl mx-auto px-6 py-20 md:py-28 text-white z-10">
           <nav className="breadcrumb text-xs uppercase tracking-wider opacity-70 mb-6">
             <Link href="/" className="hover:text-tpi-orange">
