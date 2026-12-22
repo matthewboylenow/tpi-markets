@@ -145,7 +145,7 @@ async function main() {
   }
   console.log("Done.");
   console.log(
-    "  ! Hot Chicken Shop uses a stand-in photo (milkshakes). Upload a real one in /admin."
+    "  ! Hot Chicken Restaurant uses a stand-in photo (milkshakes). Upload a real one in /admin."
   );
 }
 

@@ -75,7 +75,7 @@ export const NEW_MARKETS: NewMarket[] = [
   {
     // Tom: "Hot chicken, the same as smash burgers."
     slug: "hot-chicken",
-    name: "Hot Chicken Shop",
+    name: "Hot Chicken Restaurant",
     blurb: "Hot chicken, shakes & soft serve",
     description:
       "Two-sided grills for the kitchen, plus shakes and soft serve with Flavor Burst.",
