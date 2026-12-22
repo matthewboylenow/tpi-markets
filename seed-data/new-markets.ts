@@ -80,7 +80,11 @@ export const NEW_MARKETS: NewMarket[] = [
     description:
       "Two-sided grills for the kitchen, plus shakes and soft serve with Flavor Burst.",
     fallbackGradient: "linear-gradient(135deg, #B91C1C 0%, #450A0A 100%)",
-    hero: { fromProduct: "milkshakes" },
+    // Supplied by Matthew on the Dec 22 call with Tom.
+    hero: {
+      url: "/images/hot-chicken-sandwich-and-shake.jpg",
+      alt: "Hot chicken sandwich with slaw and pickles next to a strawberry shake",
+    },
     products: BURGER_LINE,
   },
 ];

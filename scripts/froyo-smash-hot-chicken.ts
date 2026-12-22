@@ -6,10 +6,9 @@
  *   npm run froyo-smash-hot-chicken
  *
  * Additive and idempotent: safe against production, safe to re-run. Run it
- * after deploying, since the FroYo and Smash Burger heroes are served from public/images/.
+ * after deploying, since the hero photos are served from public/images/.
  *
- * Hot Chicken has no photo of its own yet. Until one is uploaded in /admin
- * it borrows the milkshakes product photo.
+ * All three hero photos are served from public/images/.
  */
 import "./load-env";
 import { and, eq } from "drizzle-orm";
@@ -144,9 +143,6 @@ async function main() {
     await upsertBusiness(seed, index);
   }
   console.log("Done.");
-  console.log(
-    "  ! Hot Chicken Restaurant uses a stand-in photo (milkshakes). Upload a real one in /admin."
-  );
 }
 
 main().catch((err) => {
