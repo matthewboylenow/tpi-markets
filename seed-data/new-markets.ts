@@ -13,9 +13,31 @@ export type NewMarket = {
   fallbackGradient: string;
   /** A photo in public/images/, or a product whose hero stands in for now. */
   hero: { url: string; alt: string } | { fromProduct: string };
-  /** Product slugs for the equipment grid, in display order. */
-  products: string[];
+  /**
+   * The equipment grid, in display order: a product slug, or a slug with a
+   * name that replaces the product's own on this page only.
+   */
+  products: (string | { slug: string; name: string })[];
 };
+
+export function productSlug(p: NewMarket["products"][number]) {
+  return typeof p === "string" ? p : p.slug;
+}
+
+export function productName(p: NewMarket["products"][number]) {
+  return typeof p === "string" ? null : p.name;
+}
+
+/**
+ * Tom, Dec 17: "Have both FB Shake and SS stripe." The shake and the striped
+ * soft serve each get a card that says Flavor Burst.
+ */
+const BURGER_LINE: NewMarket["products"] = [
+  "grill",
+  { slug: "milkshakes", name: "Flavor Burst Shakes" },
+  { slug: "flavor-burst", name: "Flavor Burst Striped Soft Serve" },
+  "soft-serve",
+];
 
 export const NEW_MARKETS: NewMarket[] = [
   {
@@ -30,7 +52,8 @@ export const NEW_MARKETS: NewMarket[] = [
       alt: "Frozen yogurt topped with bananas and strawberries",
     },
     // Tom named froyo. Fruit pumps, push-button self-serve and bowls are the
-    // lines the other dessert pages pair with it.
+    // lines the other dessert pages pair with it. Tom, Dec 17: "Like the Fro
+    // Wilson and Acai."
     products: ["soft-serve", "flavor-burst", "wilson-pumps", "icetro-auto", "acai"],
   },
   {
@@ -42,8 +65,13 @@ export const NEW_MARKETS: NewMarket[] = [
     description:
       "Two-sided grills for the burger line, plus shakes and soft serve with Flavor Burst.",
     fallbackGradient: "linear-gradient(135deg, #C2410C 0%, #431407 100%)",
-    hero: { fromProduct: "grill" },
-    products: ["grill", "milkshakes", "soft-serve", "flavor-burst"],
+    // Free to use under the Unsplash License. Photo by Eiliv Aceron:
+    // https://unsplash.com/photos/pu6b4yIlQF4
+    hero: {
+      url: "/images/smash-burger.jpg",
+      alt: "Double smash burger with melted cheese and pickles",
+    },
+    products: BURGER_LINE,
   },
   {
     // Tom: "Hot chicken, the same as smash burgers."
@@ -54,6 +82,6 @@ export const NEW_MARKETS: NewMarket[] = [
       "Two-sided grills for the kitchen, plus shakes and soft serve with Flavor Burst.",
     fallbackGradient: "linear-gradient(135deg, #B91C1C 0%, #450A0A 100%)",
     hero: { fromProduct: "milkshakes" },
-    products: ["grill", "milkshakes", "soft-serve", "flavor-burst"],
+    products: BURGER_LINE,
   },
 ];

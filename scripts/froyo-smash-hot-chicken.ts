@@ -6,10 +6,10 @@
  *   npm run froyo-smash-hot-chicken
  *
  * Additive and idempotent: safe against production, safe to re-run. Run it
- * after deploying, since the FroYo hero is served from public/images/.
+ * after deploying, since the FroYo and Smash Burger heroes are served from public/images/.
  *
- * Smash Burger and Hot Chicken have no photo of their own yet. Until one is
- * uploaded in /admin they borrow a product photo (grill, milkshakes).
+ * Hot Chicken has no photo of its own yet. Until one is uploaded in /admin
+ * it borrows the milkshakes product photo.
  */
 import "./load-env";
 import { and, eq } from "drizzle-orm";
@@ -21,7 +21,12 @@ import {
   products,
 } from "../lib/db/schema";
 import { plainTextToTiptap } from "../lib/utils";
-import { NEW_MARKETS, type NewMarket } from "../seed-data/new-markets";
+import {
+  NEW_MARKETS,
+  productName,
+  productSlug,
+  type NewMarket,
+} from "../seed-data/new-markets";
 
 type BusinessSeed = NewMarket;
 const BUSINESSES = NEW_MARKETS;
@@ -88,7 +93,9 @@ async function upsertBusiness(seed: BusinessSeed) {
     .from(businessProducts)
     .where(eq(businessProducts.businessTypeId, business.id));
 
-  for (const [i, slug] of seed.products.entries()) {
+  for (const [i, entry] of seed.products.entries()) {
+    const slug = productSlug(entry);
+    const nameOverride = productName(entry);
     const product = await db.query.products.findFirst({
       where: eq(products.slug, slug),
     });
@@ -99,7 +106,7 @@ async function upsertBusiness(seed: BusinessSeed) {
     if (existingLinks.some((l) => l.productId === product.id)) {
       await db
         .update(businessProducts)
-        .set({ sortOrder: i })
+        .set({ sortOrder: i, nameOverride })
         .where(
           and(
             eq(businessProducts.businessTypeId, business.id),
@@ -111,6 +118,7 @@ async function upsertBusiness(seed: BusinessSeed) {
       await db.insert(businessProducts).values({
         businessTypeId: business.id,
         productId: product.id,
+        nameOverride,
         sortOrder: i,
       });
       console.log(`  + ${product.name} linked (position ${i})`);
@@ -124,7 +132,7 @@ async function main() {
   for (const seed of BUSINESSES) await upsertBusiness(seed);
   console.log("Done.");
   console.log(
-    "  ! Smash Burger Shop and Hot Chicken Shop use stand-in photos. Upload real ones in /admin."
+    "  ! Hot Chicken Shop uses a stand-in photo (milkshakes). Upload a real one in /admin."
   );
 }
 

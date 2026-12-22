@@ -19,7 +19,12 @@ import {
   type Image as ImageRow,
 } from "@/lib/db/schema";
 import { plainTextToTiptap } from "@/lib/utils";
-import { NEW_MARKETS, type NewMarket } from "@/seed-data/new-markets";
+import {
+  NEW_MARKETS,
+  productName,
+  productSlug,
+  type NewMarket,
+} from "@/seed-data/new-markets";
 
 const ENABLED = process.env.VERCEL_ENV === "preview";
 
@@ -74,7 +79,7 @@ async function loadProducts(slugs: string[]) {
 }
 
 async function build(seed: NewMarket, index: number) {
-  const wanted = [...seed.products];
+  const wanted = seed.products.map(productSlug);
   if ("fromProduct" in seed.hero) wanted.push(seed.hero.fromProduct);
   const rows = await loadProducts([...new Set(wanted)]);
   const bySlug = new Map(rows.map((p) => [p.slug, p]));
@@ -85,14 +90,14 @@ async function build(seed: NewMarket, index: number) {
       ? fakeImage(business.id, seed.hero.url, seed.hero.alt)
       : bySlug.get(seed.hero.fromProduct)?.heroImage ?? null;
 
-  const businessProducts = seed.products.flatMap((slug, i) => {
-    const product = bySlug.get(slug);
+  const businessProducts = seed.products.flatMap((entry, i) => {
+    const product = bySlug.get(productSlug(entry));
     if (!product) return [];
     return [
       {
         businessTypeId: business.id,
         productId: product.id,
-        nameOverride: null as string | null,
+        nameOverride: productName(entry),
         sortOrder: i,
         product,
       },
