@@ -1,7 +1,7 @@
 /**
  * Adds three business pages Tom asked for on the Dec 16 call and in his
  * Dec 17 "Your business" email: FroYo Shop, Smash Burger Shop and Hot Chicken
- * Shop. Each lands last on the homepage grid, in that order.
+ * Shop. They land first on the homepage grid, in that order.
  *
  *   npm run froyo-smash-hot-chicken
  *
@@ -52,7 +52,7 @@ async function heroImageId(hero: BusinessSeed["hero"]) {
   return source?.heroImageId ?? null;
 }
 
-async function upsertBusiness(seed: BusinessSeed) {
+async function upsertBusiness(seed: BusinessSeed, index: number) {
   let business = await db.query.businessTypes.findFirst({
     where: eq(businessTypes.slug, seed.slug),
   });
@@ -71,7 +71,6 @@ async function upsertBusiness(seed: BusinessSeed) {
       .where(eq(businessTypes.id, business.id));
     console.log(`= ${seed.name} updated (id ${business.id})`);
   } else {
-    const all = await db.select({ s: businessTypes.sortOrder }).from(businessTypes);
     const [row] = await db
       .insert(businessTypes)
       .values({
@@ -81,11 +80,13 @@ async function upsertBusiness(seed: BusinessSeed) {
         description: plainTextToTiptap(seed.description),
         heroImageId: await heroImageId(seed.hero),
         fallbackGradient: seed.fallbackGradient,
-        sortOrder: Math.max(0, ...all.map((r) => r.s)) + 1,
+        // Tom, Dec 22: the three new cards go first on the homepage, in
+        // the order they are listed in seed-data/new-markets.ts.
+        sortOrder: firstSortOrder + index,
       })
       .returning();
     business = row;
-    console.log(`+ ${seed.name} created (id ${business.id}), last on the homepage`);
+    console.log(`+ ${seed.name} created (id ${business.id}), card ${index + 1} on the homepage`);
   }
 
   const existingLinks = await db
@@ -128,8 +129,20 @@ async function upsertBusiness(seed: BusinessSeed) {
   console.log(`  /business/${seed.slug}\n`);
 }
 
+/** Sort order for the first new card: far enough below every existing one. */
+let firstSortOrder = 0;
+
 async function main() {
-  for (const seed of BUSINESSES) await upsertBusiness(seed);
+  const newSlugs = BUSINESSES.map((b) => b.slug);
+  const all = await db
+    .select({ slug: businessTypes.slug, s: businessTypes.sortOrder })
+    .from(businessTypes);
+  const others = all.filter((r) => !newSlugs.includes(r.slug));
+  firstSortOrder = Math.min(0, ...others.map((r) => r.s)) - BUSINESSES.length;
+
+  for (const [index, seed] of BUSINESSES.entries()) {
+    await upsertBusiness(seed, index);
+  }
   console.log("Done.");
   console.log(
     "  ! Hot Chicken Shop uses a stand-in photo (milkshakes). Upload a real one in /admin."

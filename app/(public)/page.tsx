@@ -43,9 +43,11 @@ export default async function HomePage() {
 
   const countMap = new Map(counts.map((c) => [c.businessTypeId, Number(c.count)]));
 
-  // Preview deployments only: cards for pages that are not live yet.
-  for (const card of await previewBusinessCards(businesses.map((b) => b.slug))) {
-    businesses.push(card.business);
+  // Preview deployments only: cards for pages that are not live yet. They go
+  // first on the grid, where the script will put them when they go live.
+  const pending = await previewBusinessCards(businesses.map((b) => b.slug));
+  businesses.unshift(...pending.map((card) => card.business));
+  for (const card of pending) {
     countMap.set(card.business.id, card.productCount);
   }
 
