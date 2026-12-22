@@ -65,11 +65,10 @@ export const NEW_MARKETS: NewMarket[] = [
     description:
       "Two-sided grills for the burger line, plus shakes and soft serve with Flavor Burst.",
     fallbackGradient: "linear-gradient(135deg, #C2410C 0%, #431407 100%)",
-    // Free to use under the Unsplash License. Photo by Eiliv Aceron:
-    // https://unsplash.com/photos/pu6b4yIlQF4
+    // Supplied by Matthew on the Dec 22 call with Tom.
     hero: {
-      url: "/images/smash-burger.jpg",
-      alt: "Double smash burger with melted cheese and pickles",
+      url: "/images/smash-burgers-on-the-grill.jpg",
+      alt: "Smash burgers with melted cheese cooking on a two-sided grill",
     },
     products: BURGER_LINE,
   },
